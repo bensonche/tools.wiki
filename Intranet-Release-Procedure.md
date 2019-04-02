@@ -35,3 +35,4 @@ Run the [ReleaseToProd.sql](https://github.com/bensonche/tools/blob/master/sql/R
 1. Make sure none were left out by running the [Release to Prod query](https://www.resourcedata.com/privatedn/ProjectTrack/ItemList.aspx?QueryID=1101).
 1. Update the test branch with master.
 1. Update the test database.
+1. Save the Excel spreadsheet to the release folder.
