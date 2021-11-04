@@ -8,7 +8,7 @@ Run the [ReleaseToProd.sql](https://github.com/bensonche/tools/blob/master/sql/R
 1. In the Excel spreadsheet, run the **log** column. This will create a `log.txt` file. Review that file as a quick final check that all commits look normal.
 1. Run the **mprod** column. This will merge all the branches into the staging branch. After it's all merged and conflicts are resolved, build the solution as a final check. Reject any branches with non trivial conflicts.
 1. Run `db -s prod` to create the database script to quickly check that everything is normal. The `-s` flag means it will not open SSMS when it is finished.
-1. Copy all one time scripts to the release folder and prepend the PT number if it's not already there. Run each of them on test if necessary. PTs with one time scripts will be indicated in the Excel spreadsheet if it has a *sql count* of 1 or higher. They will also be indicated on the first section of the release webpage.
+1. Build the solution to make sure there are no errors.
 
 ### Mark commits with PT number and date
 1. Run the **resetMark** column. This will generate a `resetMark.sh` script. Copy this script to your release folder. This script will be used to reset all branches in case there's an issue with appending the PT number and date to all commits.
@@ -19,15 +19,17 @@ Run the [ReleaseToProd.sql](https://github.com/bensonche/tools/blob/master/sql/R
 ### Merge into release
 1. Checkout the release branch.
 1. Run the **mprod** column. If there are conflicts, after resolving them, it is safe to run the entire column again.
+1. Build the solution to make sure there are no errors.
+1. Run `db -s prod` and copy the `db_deleted.sql`, `db_script_onetime.sql`, and `db_script_repeatable.sql` to the release folder.
 1. Push the release branch and merge it to master: `git push origin release && git checkout master && git pull origin release && git push origin master**.
-1. Run `db -s prod` and copy the `db_deleted.sql` and `db_script.sql` to the release folder.
+1. Run database scripts on `RDI_Development_2` and `RDI_Test_2`.
 
 ### Release
 1. Send an email via the [build scheduler](https://www.resourcedata.com/privatedn/About/IntranetRestartSched.aspx).
 1. Build and deploy prod via [Jenkins](http://anc-ci2:8080/).
-1. Run all the one time scripts.
+1. Run `db_script_onetime.sql`.
 1. Run `db_delete.sql`.
-1. Run `db_script.sql`.
+1. Run `db_script_repeable.sql`.
 1. After prod has rebuilt, open all the critical pages to make sure there are no issues. A list of them will be on the release webpage.
 
 ### Post release
